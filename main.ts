@@ -151,10 +151,13 @@ function squeeze(rgba, width, height) {
   }
   cands.sort((a, b) => a.bytes - b.bytes);
   let best = cands[0];
-  // Spend the optimal parser on the best candidate only (bounded by data size).
-  if (best.raw.length <= 1400000) {
-    const opt = zlibDeflate(best.raw, { iterations: 2 });
-    if (opt.length + best.extra < best.bytes) best = { ...best, bytes: opt.length + best.extra, z: opt };
+  // Spend the optimal parser (1 iteration is its sweet spot) on the single most promising
+  // bounded candidate, and keep it only if it is actually smaller. Bounded raw keeps it cheap.
+  const target = cands.find((c) => c.raw.length <= 1400000);
+  if (target) {
+    const opt = zlibDeflate(target.raw, { iterations: 1 });
+    const total = opt.length + target.extra;
+    if (total < best.bytes) best = { ...target, bytes: total, z: opt };
   }
   return pngOfForm(width, height, best.form, new Uint8Array(best.z));
 }
