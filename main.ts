@@ -138,7 +138,7 @@ function squeeze(rgba, width, height) {
   const cands = [];
   for (const form of formsOf(rgba)) {
     const extra = chunkBytes(form);
-    const choices = form.colourType === 3 ? [0, 1] : [0, 1, 2, 4, 'minsum'];
+    const choices = form.colourType === 3 ? [0, 1] : [0, 1, 2, 4, 'minsum', 'entropy'];
     for (const choice of choices) {
       const raw = filterFixed(form.samples, width, height, form.bpp, choice);
       let bestZ = null;

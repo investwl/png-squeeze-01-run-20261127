@@ -8,6 +8,20 @@ export function signedSum(row) {
   return s;
 }
 
+/** Shannon entropy of a filtered row's byte histogram, in bits (lower = more compressible). */
+export function rowEntropy(row) {
+  const freq = new Uint32Array(256);
+  for (let i = 0; i < row.length; i++) freq[row[i]]++;
+  let e = 0;
+  const n = row.length;
+  for (let i = 0; i < 256; i++) {
+    if (freq[i] === 0) continue;
+    const p = freq[i] / n;
+    e -= p * Math.log2(p);
+  }
+  return e;
+}
+
 export function filterFixed(samples, width, height, bpp, choice) {
   const stride = width * bpp;
   const raw = new Uint8Array(height * (stride + 1));
@@ -21,9 +35,10 @@ export function filterFixed(samples, width, height, bpp, choice) {
     else {
       let best = Infinity;
       type = 0;
+      const useEntropy = choice === 'entropy';
       for (let t = 0; t < 5; t++) {
         filterRow(t, cur, prev, bpp, trial);
-        const c = signedSum(trial);
+        const c = useEntropy ? rowEntropy(trial) : signedSum(trial);
         if (c < best) { best = c; type = t; }
       }
     }
