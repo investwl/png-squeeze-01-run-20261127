@@ -152,7 +152,8 @@ function squeeze(rgba, width, height) {
   cands.sort((a, b) => a.bytes - b.bytes);
   let best = cands[0];
   // Spend the optimal parser (1 iteration is its sweet spot) on the single most promising
-  // bounded candidate, and keep it only if it is actually smaller. Bounded raw keeps it cheap.
+  // candidate whose filtered stream is small enough to parse cheaply, and keep it only if it
+  // is actually smaller. The bound keeps total wall time well inside the set budget.
   const target = cands.find((c) => c.raw.length <= 1400000);
   if (target) {
     const opt = zlibDeflate(target.raw, { iterations: 1 });
